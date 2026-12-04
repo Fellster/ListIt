@@ -9,4 +9,10 @@ export function rememberServices(...groups:string[][]){return rememberStores(...
 export function servicesFromLists(lists:List[]){return lists.filter(list=>list.template==='TV').flatMap(list=>list.items.map(item=>serviceName(item.fields['Streaming service']||'')))}
 export function sortByService(items:Item[]){return [...items].sort((a,b)=>{const first=key(serviceName(a.fields['Streaming service']||'')),second=key(serviceName(b.fields['Streaming service']||''));if(!first)return second?1:0;if(!second)return -1;return first.localeCompare(second,undefined,{sensitivity:'base',numeric:true})})}
 export function sameService(first:string,second:string){return key(first)===key(second)}
-export function summaryFields(item:Item,template:string){const entries=Object.entries(item.fields);return template==='TV'?[...entries.filter(([name])=>name==='Streaming service').map(([name,value])=>[name,serviceName(value)] as [string,string]),...entries.filter(([name])=>name!=='Streaming service')]:entries}
+export function summaryFields(item:Item,template:string){
+ const entries=Object.entries(item.fields);
+ if(template!=='TV')return entries;
+ const order=['Streaming service','Season','Episode','Next season date','Date'];
+ const prioritized=order.filter(name=>Object.hasOwn(item.fields,name)).map(name=>[name,name==='Streaming service'?serviceName(item.fields[name]):item.fields[name]] as [string,string]);
+ return [...prioritized,...entries.filter(([name])=>!order.includes(name))];
+}
