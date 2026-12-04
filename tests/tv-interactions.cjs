@@ -2,10 +2,11 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
 (async()=>{const server=await require('./start-vite.cjs')(5180);const browser=await chromium.launch({...(process.env.LISTIT_TEST_CHROME?{executablePath:process.env.LISTIT_TEST_CHROME}:{}),headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-zygote']});
 try {
  const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{if(!localStorage.getItem('test-state'))localStorage.setItem('test-state',JSON.stringify({version:1,defaultTheme:'blue',streamingServices:['Netflix'],lists:[{id:'tv',name:'TV',template:'TV',group:'Personal',items:[{id:'a',title:'Show A',done:false,fields:{Season:'2','Streaming service':'Hulu'}},{id:'b',title:'Show B',done:false,fields:{Season:'1','Streaming service':'Apple TV+'}},{id:'c',title:'Show C',done:false,fields:{Notes:'Later'}}]},{id:'grocery',name:'Grocery',template:'Grocery',group:'Personal',items:[]}]}))});
+ await page.addInitScript(()=>{if(!localStorage.getItem('test-state'))localStorage.setItem('test-state',JSON.stringify({version:1,defaultTheme:'blue',streamingServices:['Netflix'],lists:[{id:'tv',name:'TV',template:'TV',group:'Personal',items:[{id:'a',title:'Show A',done:false,fields:{'Next season date':'2026-12-30',Episode:'6',Season:'2','Streaming service':'Hulu'}},{id:'b',title:'Show B',done:false,fields:{Season:'1','Streaming service':'Apple TV+'}},{id:'c',title:'Show C',done:false,fields:{Notes:'Later'}}]},{id:'grocery',name:'Grocery',template:'Grocery',group:'Personal',items:[]}]}))});
  await page.goto('http://127.0.0.1:5180/tests/fixtures/items.html');
  assert.equal(await page.locator('[data-item-id="a"] .r-detail-piece').first().innerText(),'Hulu');
  assert.equal(await page.locator('[data-item-id="b"] .r-detail-piece').first().innerText(),'Apple+');
+ assert.deepEqual(await page.locator('[data-item-id="a"] .r-detail-piece').allTextContents(),['Hulu','Season 2','Episode 6','2026-12-30']);
  assert.equal(await page.getByLabel('Filter by streaming service').count(),0);
  const order=page.getByLabel('Sort list');await order.selectOption('service');
  assert.deepEqual(await page.locator('.r-item span').allTextContents(),['Show B','Show A','Show C']);assert.equal(await page.locator('.r-drag-handle').count(),0);
