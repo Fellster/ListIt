@@ -18,6 +18,14 @@
     <meta name="apple-mobile-web-app-title" content="ListIt" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#16233f" />
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+      // Record visits without list IDs, invitation tokens, or other URL details.
+      window.va('beforeSend', function (event) {
+        return { ...event, url: new URL('/', event.url).href };
+      });
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body class="bg-slate-50 text-slate-900 font-sans selection:bg-emerald-500 selection:text-white">
     <div id="root"></div>
